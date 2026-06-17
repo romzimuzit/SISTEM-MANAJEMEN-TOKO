@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistem Inventori Barang</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Global Reset */
+        body {
+            background: #f5f6fa;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* --- LOGIN PAGE STYLES --- */
+        #login-view {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-card {
+            width: 400px;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,.1);
+            background: #fff;
+        }
+
+        /* --- DASHBOARD STYLES --- */
+        #app-view {
+            display: none; /* Disembunyikan sebelum login */
+        }
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #212529;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+        .sidebar h4 {
+            text-align: center;
+            border-bottom: 1px solid #343a40;
+            margin-bottom: 0;
+        }
+        .sidebar a {
+            display: block;
+            color: #adb5bd;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: all 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #0d6efd;
+            color: white;
+        }
+        .content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        /* Menyembunyikan section yang tidak aktif */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-view">
+        <div class="card login-card">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">Login Admin</h2>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" placeholder="Masukkan username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" placeholder="Masukkan password" required>
+                    </div>
+                    <button type="button" class="btn btn-primary w-100" onclick="doLogin()">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-view">
+        
+        <div class="sidebar">
+            <h4 class="text-white p-4">Sistem Barang</h4>
+            <a href="#" class="nav-link active" onclick="navigate('1', this)">Dashboard</a>
+            <a href="#" class="nav-link" onclick="navigate('2', this)">Data Barang</a>
+            <a href="#" class="nav-link" onclick="navigate('3', this)">Tambah Barang</a>
+            <a href="#" class="nav-link" onclick="navigate('4', this)">Barang Masuk</a>
+            <a href="#" class="nav-link" onclick="navigate('5', this)">Barang Keluar</a>
+            <a href="#" class="nav-link" onclick="navigate('6', this)">Laporan</a>
+            <a href="#" class="nav-link text-danger mt-3" onclick="doLogout()">Logout</a>
+        </div>
+
+        <div class="content">
+
+            <div id="1" class="page-section active">
+                <h2 class="mb-4">Dashboard</h2>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white mb-3">
+                            <div class="card-body">
+                                <h5>Total Barang</h5>
+                                <h3>150</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white mb-3">
+                            <div class="card-body">
+                                <h5>Supplier</h5>
+                                <h3>20</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-dark mb-3">
+                            <div class="card-body">
+                                <h5>Barang Masuk</h5>
+                                <h3>35</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-danger text-white mb-3">
+                            <div class="card-body">
+                                <h5>Barang Keluar</h5>
+                                <h3>18</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="2" class="page-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Data Barang</h2>
+                    <button class="btn btn-primary" onclick="navigate('3', document.querySelectorAll('.sidebar a')[2])">+ Tambah Barang</button>
+                </div>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Kode</th>
+                                        <th>Nama Barang</th>
+                                        <th>Harga Beli</th>
+                                        <th>Harga Jual</th>
+                                        <th>Stok</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>BRG001</td>
+                                        <td>Indomie Goreng</td>
+                                        <td>Rp 2.500</td>
+                                        <td>Rp 3.500</td>
+                                        <td>100</td>
+                                        <td>
+                                            <button class="btn btn-warning btn-sm">Edit</button>
+                                            <button class="btn btn-danger btn-sm">Hapus</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="3" class="page-section">
+                <h2 class="mb-4">Tambah Barang</h2>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <form>
+                            <div class="mb-3">
+                                <label class="form-label">Kode Barang</label>
+                                <input type="text" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nama Barang</label>
+                                <input type="text" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Supplier</label>
+                                <select class="form-select">
+                                    <option selected disabled>Pilih Supplier...</option>
+                                    <option value="1">Supplier A</option>
+                                </select>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Harga Beli</label>
+                                    <input type="number" class="form-control">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Harga Jual</label>
+                                    <input type="number" class="form-control">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-success mt-2">Simpan Data</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div id="4" class="page-section">
+                <h2 class="mb-4">Input Barang Masuk</h2>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Tanggal</label>
+                                    <input type="date" class="form-control">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Barang</label>
+                                    <select class="form-select">
+                                        <option selected disabled>Pilih Barang...</option>
+                                        <option value="BRG001">BRG001 - Indomie Goreng</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Jumlah Masuk</label>
+                                <input type="number" class="form-control" placeholder="0">
+                            </div>
+                            <button type="button" class="btn btn-success mt-2">Simpan Transaksi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div id="5" class="page-section">
+                <h2 class="mb-4">Input Barang Keluar</h2>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <form>
+                            <div class="mb-3">
+                                <label class="form-label">Barang</label>
+                                <select class="form-select">
+                                    <option selected disabled>Pilih Barang...</option>
+                                    <option value="BRG001">BRG001 - Indomie Goreng</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Jumlah Keluar</label>
+                                <input type="number" class="form-control" placeholder="0">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tujuan / Keterangan</label>
+                                <input type="text" class="form-control">
+                            </div>
+                            <button type="button" class="btn btn-danger mt-2">Simpan Transaksi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div id="6" class="page-section">
+                <h2 class="mb-4">Laporan Stok Barang</h2>
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-end">
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label">Dari Tanggal</label>
+                                <input type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="form-label">Sampai Tanggal</label>
+                                <input type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-primary me-2">Filter</button>
+                                <button class="btn btn-success">Cetak PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <table class="table table-bordered table-striped mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Nama Barang</th>
+                                    <th>Stok Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>BRG001</td>
+                                    <td>Indomie Goreng</td>
+                                    <td>100</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Fungsi untuk simulasi Login
+        function doLogin() {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'block';
+        }
+
+        // Fungsi untuk simulasi Logout
+        function doLogout() {
+            document.getElementById('app-view').style.display = 'none';
+            document.getElementById('login-view').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+            // Reset kembali ke dashboard
+            navigate('1', document.querySelectorAll('.sidebar a')[0]);
+        }
+
+        // Fungsi untuk pindah antar menu (SPA Simulation)
+        function navigate(pageId, element) {
+            // Sembunyikan semua section
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Tampilkan section yang dituju
+            document.getElementById(pageId).classList.add('active');
+
+            // Hapus class active dari semua menu sidebar
+            const links = document.querySelectorAll('.sidebar .nav-link');
+            links.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Tambahkan class active pada menu yang diklik
+            if(element) {
+                element.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
